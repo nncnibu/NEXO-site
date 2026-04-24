@@ -3,34 +3,590 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: API specification for Nexo
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: storage
+  - name: users
+  - name: content
+  - name: social
+  - name: watch
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
           content:
             application/json:
-              schema:
-                $ref: "#/components/schemas/HealthStatus"
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a presigned upload URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RequestUploadUrlBody" }
+      responses:
+        "200":
+          description: Upload URL granted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequestUploadUrlResponse" }
+
+  /me:
+    get:
+      operationId: getMe
+      tags: [users]
+      summary: Get the current authenticated user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserProfile" }
+        "401":
+          description: Unauthorized
+    patch:
+      operationId: updateMe
+      tags: [users]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateMeBody" }
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserProfile" }
+
+  /me/watch-time:
+    get:
+      operationId: getMyWatchTime
+      tags: [watch]
+      summary: Get total watch time for the current user (private)
+      responses:
+        "200":
+          description: Watch time
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WatchTime" }
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserProfile" }
+        "404":
+          description: Not found
+
+  /users/{id}/uploads:
+    get:
+      operationId: getUserUploads
+      tags: [users]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of uploads
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ContentList" }
+
+  /users/{id}/follow:
+    post:
+      operationId: followUser
+      tags: [social]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Followed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FollowState" }
+    delete:
+      operationId: unfollowUser
+      tags: [social]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Unfollowed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FollowState" }
+
+  /users/{id}/follow-state:
+    get:
+      operationId: getFollowState
+      tags: [social]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Follow state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FollowState" }
+
+  /content:
+    get:
+      operationId: listContent
+      tags: [content]
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [audio, short, long, comic]
+        - name: category
+          in: query
+          required: false
+          schema: { type: string }
+        - name: q
+          in: query
+          required: false
+          schema: { type: string }
+        - name: ownerId
+          in: query
+          required: false
+          schema: { type: string }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, default: 50 }
+      responses:
+        "200":
+          description: List of content
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ContentList" }
+    post:
+      operationId: createContent
+      tags: [content]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateContentBody" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Content" }
+        "400":
+          description: Validation error
+        "409":
+          description: Duplicate upload
+
+  /content/trending:
+    get:
+      operationId: getTrendingContent
+      tags: [content]
+      summary: Trending content based on likes and views
+      responses:
+        "200":
+          description: Trending content
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ContentList" }
+
+  /content/recent:
+    get:
+      operationId: getRecentActivity
+      tags: [content]
+      summary: Recent uploads across the platform
+      responses:
+        "200":
+          description: Recent content
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ContentList" }
+
+  /content/feed/short:
+    get:
+      operationId: getShortFeed
+      tags: [content]
+      summary: Vertical short video feed
+      responses:
+        "200":
+          description: Short feed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ContentList" }
+
+  /content/category-counts:
+    get:
+      operationId: getCategoryCounts
+      tags: [content]
+      summary: Counts by content type
+      responses:
+        "200":
+          description: Counts
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CategoryCounts" }
+
+  /content/{id}:
+    get:
+      operationId: getContent
+      tags: [content]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Content detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ContentDetail" }
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteContent
+      tags: [content]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Deleted
+
+  /content/{id}/like:
+    post:
+      operationId: likeContent
+      tags: [social]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Like state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LikeState" }
+    delete:
+      operationId: unlikeContent
+      tags: [social]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Like state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LikeState" }
+
+  /content/{id}/comments:
+    get:
+      operationId: getComments
+      tags: [social]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Comments
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CommentList" }
+    post:
+      operationId: addComment
+      tags: [social]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AddCommentBody" }
+      responses:
+        "201":
+          description: Comment created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Comment" }
+
+  /content/{id}/watch:
+    get:
+      operationId: getWatchPosition
+      tags: [watch]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Resume position
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WatchPosition" }
+    post:
+      operationId: updateWatchPosition
+      tags: [watch]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateWatchBody" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WatchPosition" }
+
 components:
   schemas:
     HealthStatus:
       type: object
       properties:
-        status:
-          type: string
-      required:
-        - status
+        status: { type: string }
+      required: [status]
 
+    RequestUploadUrlBody:
+      type: object
+      properties:
+        name: { type: string }
+        size: { type: integer }
+        contentType: { type: string }
+      required: [name, contentType]
+
+    RequestUploadUrlResponse:
+      type: object
+      properties:
+        uploadURL: { type: string }
+        objectPath: { type: string }
+      required: [uploadURL, objectPath]
+
+    UserProfile:
+      type: object
+      properties:
+        id: { type: string }
+        username: { type: string }
+        displayName: { type: string }
+        avatarUrl:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
+        age:
+          type: ["integer", "null"]
+        followers: { type: integer }
+        following: { type: integer }
+        uploadCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+      required: [id, username, displayName, followers, following, uploadCount, createdAt]
+
+    UpdateMeBody:
+      type: object
+      properties:
+        username:
+          type: ["string", "null"]
+        displayName:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        age:
+          type: ["integer", "null"]
+
+    WatchTime:
+      type: object
+      properties:
+        totalSeconds: { type: integer }
+        totalHours: { type: number }
+      required: [totalSeconds, totalHours]
+
+    Content:
+      type: object
+      properties:
+        id: { type: string }
+        ownerId: { type: string }
+        ownerUsername: { type: string }
+        ownerAvatarUrl:
+          type: ["string", "null"]
+        type:
+          type: string
+          enum: [audio, short, long, comic]
+        title: { type: string }
+        description:
+          type: ["string", "null"]
+        category: { type: string }
+        thumbnailPath:
+          type: ["string", "null"]
+        mediaPath:
+          type: ["string", "null"]
+        durationSec:
+          type: ["integer", "null"]
+        ageRestricted: { type: boolean }
+        likeCount: { type: integer }
+        commentCount: { type: integer }
+        viewCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+      required: [id, ownerId, ownerUsername, type, title, category, ageRestricted, likeCount, commentCount, viewCount, createdAt]
+
+    ContentList:
+      type: array
+      items: { $ref: "#/components/schemas/Content" }
+
+    ComicPage:
+      type: object
+      properties:
+        page: { type: integer }
+        imagePath: { type: string }
+      required: [page, imagePath]
+
+    ContentDetail:
+      allOf:
+        - $ref: "#/components/schemas/Content"
+        - type: object
+          properties:
+            comicPages:
+              type: array
+              items: { $ref: "#/components/schemas/ComicPage" }
+            liked: { type: boolean }
+          required: [liked]
+
+    CreateContentBody:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [audio, short, long, comic]
+        title: { type: string }
+        description:
+          type: ["string", "null"]
+        category: { type: string }
+        thumbnailPath:
+          type: ["string", "null"]
+        mediaPath:
+          type: ["string", "null"]
+        durationSec:
+          type: ["integer", "null"]
+        ageRestricted: { type: boolean }
+        comicPages:
+          type: array
+          items: { $ref: "#/components/schemas/ComicPage" }
+      required: [type, title, category, ageRestricted]
+
+    LikeState:
+      type: object
+      properties:
+        liked: { type: boolean }
+        likeCount: { type: integer }
+      required: [liked, likeCount]
+
+    Comment:
+      type: object
+      properties:
+        id: { type: string }
+        contentId: { type: string }
+        userId: { type: string }
+        username: { type: string }
+        avatarUrl:
+          type: ["string", "null"]
+        body: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, contentId, userId, username, body, createdAt]
+
+    CommentList:
+      type: array
+      items: { $ref: "#/components/schemas/Comment" }
+
+    AddCommentBody:
+      type: object
+      properties:
+        body: { type: string }
+      required: [body]
+
+    FollowState:
+      type: object
+      properties:
+        following: { type: boolean }
+        followers: { type: integer }
+      required: [following, followers]
+
+    WatchPosition:
+      type: object
+      properties:
+        contentId: { type: string }
+        positionSec: { type: integer }
+        durationSec:
+          type: ["integer", "null"]
+      required: [contentId, positionSec]
+
+    UpdateWatchBody:
+      type: object
+      properties:
+        positionSec: { type: integer }
+        deltaSec: { type: integer }
+        durationSec:
+          type: ["integer", "null"]
+      required: [positionSec, deltaSec]
+
+    CategoryCounts:
+      type: object
+      properties:
+        audio: { type: integer }
+        short: { type: integer }
+        long: { type: integer }
+        comic: { type: integer }
+      required: [audio, short, long, comic]

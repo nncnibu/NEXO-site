@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60" fill="none">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F43F5E"/>
+      <stop offset="100%" stop-color="#A21CAF"/>
+    </linearGradient>
+  </defs>
+  <circle cx="30" cy="30" r="22" fill="url(#g)"/>
+  <path d="M22 18 L22 42 L26 42 L26 26 L38 42 L42 42 L42 18 L38 18 L38 34 L26 18 Z" fill="white"/>
+  <text x="60" y="40" font-family="Inter, sans-serif" font-weight="700" font-size="28" fill="white" letter-spacing="1">NEXO</text>
+</svg>

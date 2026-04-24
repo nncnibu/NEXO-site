@@ -1,2 +1,20 @@
 export * from "./generated/api";
-export * from "./generated/types";
+export type {
+  CategoryCounts,
+  ComicPage,
+  Comment,
+  CommentList,
+  Content,
+  ContentDetail,
+  ContentList,
+  ContentType,
+  CreateContentBodyType,
+  FollowState,
+  HealthStatus,
+  LikeState,
+  ListContentParams,
+  ListContentType,
+  UserProfile,
+  WatchPosition,
+  WatchTime,
+} from "./generated/types";

@@ -1,0 +1,19 @@
+{
+  "name": "Nexo",
+  "short_name": "Nexo",
+  "description": "Audio series, comics, and videos from independent creators.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0a0a0f",
+  "theme_color": "#0a0a0f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Nexo"
+version = "1.0.0"
+id = "artifacts/nexo"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18230
+
+[services.development]
+run = "pnpm --filter @workspace/nexo run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/nexo", "run", "build" ]
+publicDir = "artifacts/nexo/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18230"
+BASE_PATH = "/"
