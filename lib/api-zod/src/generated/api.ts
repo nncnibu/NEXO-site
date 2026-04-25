@@ -41,6 +41,10 @@ export const GetMeResponse = zod.object({
   followers: zod.number(),
   following: zod.number(),
   uploadCount: zod.number(),
+  role: zod.enum(["owner", "admin", "user"]),
+  verified: zod.boolean(),
+  banned: zod.boolean(),
+  email: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 
@@ -62,6 +66,10 @@ export const UpdateMeResponse = zod.object({
   followers: zod.number(),
   following: zod.number(),
   uploadCount: zod.number(),
+  role: zod.enum(["owner", "admin", "user"]),
+  verified: zod.boolean(),
+  banned: zod.boolean(),
+  email: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 
@@ -87,6 +95,10 @@ export const GetUserResponse = zod.object({
   followers: zod.number(),
   following: zod.number(),
   uploadCount: zod.number(),
+  role: zod.enum(["owner", "admin", "user"]),
+  verified: zod.boolean(),
+  banned: zod.boolean(),
+  email: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 
@@ -99,6 +111,7 @@ export const GetUserUploadsResponseItem = zod.object({
   ownerId: zod.string(),
   ownerUsername: zod.string(),
   ownerAvatarUrl: zod.string().nullish(),
+  ownerVerified: zod.boolean(),
   type: zod.enum(["audio", "short", "long", "comic"]),
   title: zod.string(),
   description: zod.string().nullish(),
@@ -156,6 +169,7 @@ export const ListContentResponseItem = zod.object({
   ownerId: zod.string(),
   ownerUsername: zod.string(),
   ownerAvatarUrl: zod.string().nullish(),
+  ownerVerified: zod.boolean(),
   type: zod.enum(["audio", "short", "long", "comic"]),
   title: zod.string(),
   description: zod.string().nullish(),
@@ -198,6 +212,7 @@ export const GetTrendingContentResponseItem = zod.object({
   ownerId: zod.string(),
   ownerUsername: zod.string(),
   ownerAvatarUrl: zod.string().nullish(),
+  ownerVerified: zod.boolean(),
   type: zod.enum(["audio", "short", "long", "comic"]),
   title: zod.string(),
   description: zod.string().nullish(),
@@ -223,6 +238,7 @@ export const GetRecentActivityResponseItem = zod.object({
   ownerId: zod.string(),
   ownerUsername: zod.string(),
   ownerAvatarUrl: zod.string().nullish(),
+  ownerVerified: zod.boolean(),
   type: zod.enum(["audio", "short", "long", "comic"]),
   title: zod.string(),
   description: zod.string().nullish(),
@@ -248,6 +264,7 @@ export const GetShortFeedResponseItem = zod.object({
   ownerId: zod.string(),
   ownerUsername: zod.string(),
   ownerAvatarUrl: zod.string().nullish(),
+  ownerVerified: zod.boolean(),
   type: zod.enum(["audio", "short", "long", "comic"]),
   title: zod.string(),
   description: zod.string().nullish(),
@@ -283,6 +300,7 @@ export const GetContentResponse = zod
     ownerId: zod.string(),
     ownerUsername: zod.string(),
     ownerAvatarUrl: zod.string().nullish(),
+    ownerVerified: zod.boolean(),
     type: zod.enum(["audio", "short", "long", "comic"]),
     title: zod.string(),
     description: zod.string().nullish(),
@@ -342,6 +360,7 @@ export const GetCommentsResponseItem = zod.object({
   userId: zod.string(),
   username: zod.string(),
   avatarUrl: zod.string().nullish(),
+  verified: zod.boolean(),
   body: zod.string(),
   createdAt: zod.coerce.date(),
 });
@@ -379,4 +398,147 @@ export const UpdateWatchPositionResponse = zod.object({
   contentId: zod.string(),
   positionSec: zod.number(),
   durationSec: zod.number().nullish(),
+});
+
+/**
+ * @summary List all users (admin only)
+ */
+export const AdminListUsersResponseItem = zod.object({
+  id: zod.string(),
+  username: zod.string(),
+  displayName: zod.string(),
+  avatarUrl: zod.string().nullish(),
+  bio: zod.string().nullish(),
+  age: zod.number().nullish(),
+  followers: zod.number(),
+  following: zod.number(),
+  uploadCount: zod.number(),
+  role: zod.enum(["owner", "admin", "user"]),
+  verified: zod.boolean(),
+  banned: zod.boolean(),
+  email: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const AdminListUsersResponse = zod.array(AdminListUsersResponseItem);
+
+/**
+ * @summary Permanently delete a user
+ */
+export const AdminDeleteUserParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+/**
+ * @summary Ban or unban a user
+ */
+export const AdminBanUserParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const AdminBanUserBody = zod.object({
+  banned: zod.boolean(),
+});
+
+export const AdminBanUserResponse = zod.object({
+  id: zod.string(),
+  username: zod.string(),
+  displayName: zod.string(),
+  avatarUrl: zod.string().nullish(),
+  bio: zod.string().nullish(),
+  age: zod.number().nullish(),
+  followers: zod.number(),
+  following: zod.number(),
+  uploadCount: zod.number(),
+  role: zod.enum(["owner", "admin", "user"]),
+  verified: zod.boolean(),
+  banned: zod.boolean(),
+  email: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Toggle verified blue check on a user
+ */
+export const AdminVerifyUserParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const AdminVerifyUserBody = zod.object({
+  verified: zod.boolean(),
+});
+
+export const AdminVerifyUserResponse = zod.object({
+  id: zod.string(),
+  username: zod.string(),
+  displayName: zod.string(),
+  avatarUrl: zod.string().nullish(),
+  bio: zod.string().nullish(),
+  age: zod.number().nullish(),
+  followers: zod.number(),
+  following: zod.number(),
+  uploadCount: zod.number(),
+  role: zod.enum(["owner", "admin", "user"]),
+  verified: zod.boolean(),
+  banned: zod.boolean(),
+  email: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Change a user's role (owner only)
+ */
+export const AdminSetUserRoleParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const AdminSetUserRoleBody = zod.object({
+  role: zod.enum(["owner", "admin", "user"]),
+});
+
+export const AdminSetUserRoleResponse = zod.object({
+  id: zod.string(),
+  username: zod.string(),
+  displayName: zod.string(),
+  avatarUrl: zod.string().nullish(),
+  bio: zod.string().nullish(),
+  age: zod.number().nullish(),
+  followers: zod.number(),
+  following: zod.number(),
+  uploadCount: zod.number(),
+  role: zod.enum(["owner", "admin", "user"]),
+  verified: zod.boolean(),
+  banned: zod.boolean(),
+  email: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary List all content (admin only)
+ */
+export const AdminListContentResponseItem = zod.object({
+  id: zod.string(),
+  ownerId: zod.string(),
+  ownerUsername: zod.string(),
+  ownerAvatarUrl: zod.string().nullish(),
+  ownerVerified: zod.boolean(),
+  type: zod.enum(["audio", "short", "long", "comic"]),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  category: zod.string(),
+  thumbnailPath: zod.string().nullish(),
+  mediaPath: zod.string().nullish(),
+  durationSec: zod.number().nullish(),
+  ageRestricted: zod.boolean(),
+  likeCount: zod.number(),
+  commentCount: zod.number(),
+  viewCount: zod.number(),
+  createdAt: zod.coerce.date(),
+});
+export const AdminListContentResponse = zod.array(AdminListContentResponseItem);
+
+/**
+ * @summary Delete any user's content
+ */
+export const AdminDeleteContentParams = zod.object({
+  id: zod.coerce.string(),
 });

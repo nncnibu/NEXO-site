@@ -5,6 +5,27 @@
  * API specification for Nexo
  * OpenAPI spec version: 0.1.0
  */
+export interface AdminBanBody {
+  banned: boolean;
+}
+
+export interface AdminVerifyBody {
+  verified: boolean;
+}
+
+export type AdminRoleBodyRole =
+  (typeof AdminRoleBodyRole)[keyof typeof AdminRoleBodyRole];
+
+export const AdminRoleBodyRole = {
+  owner: "owner",
+  admin: "admin",
+  user: "user",
+} as const;
+
+export interface AdminRoleBody {
+  role: AdminRoleBodyRole;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -20,6 +41,15 @@ export interface RequestUploadUrlResponse {
   objectPath: string;
 }
 
+export type UserProfileRole =
+  (typeof UserProfileRole)[keyof typeof UserProfileRole];
+
+export const UserProfileRole = {
+  owner: "owner",
+  admin: "admin",
+  user: "user",
+} as const;
+
 export interface UserProfile {
   id: string;
   username: string;
@@ -33,6 +63,11 @@ export interface UserProfile {
   followers: number;
   following: number;
   uploadCount: number;
+  role: UserProfileRole;
+  verified: boolean;
+  banned: boolean;
+  /** @nullable */
+  email?: string | null;
   createdAt: string;
 }
 
@@ -69,6 +104,7 @@ export interface Content {
   ownerUsername: string;
   /** @nullable */
   ownerAvatarUrl?: string | null;
+  ownerVerified: boolean;
   type: ContentType;
   title: string;
   /** @nullable */
@@ -137,6 +173,7 @@ export interface Comment {
   username: string;
   /** @nullable */
   avatarUrl?: string | null;
+  verified: boolean;
   body: string;
   createdAt: string;
 }

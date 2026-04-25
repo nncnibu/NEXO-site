@@ -16,10 +16,17 @@ export const usersTable = pgTable("users", {
   age: integer("age"),
   ageVerified: boolean("age_verified").notNull().default(false),
   watchTimePrivate: boolean("watch_time_private").notNull().default(true),
+  role: text("role", { enum: ["owner", "admin", "user"] })
+    .notNull()
+    .default("user"),
+  verified: boolean("verified").notNull().default(false),
+  banned: boolean("banned").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
 });
+
+export type UserRole = "owner" | "admin" | "user";
 
 export type UserRow = typeof usersTable.$inferSelect;
 export type InsertUser = typeof usersTable.$inferInsert;

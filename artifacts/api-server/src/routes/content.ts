@@ -35,6 +35,7 @@ function mapRow(r: {
     ownerId: r.content.ownerId,
     ownerUsername: r.owner.username,
     ownerAvatarUrl: r.owner.avatarUrl,
+    ownerVerified: r.owner.verified,
     type: r.content.type,
     title: r.content.title,
     description: r.content.description,

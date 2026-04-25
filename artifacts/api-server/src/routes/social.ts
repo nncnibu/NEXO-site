@@ -59,6 +59,7 @@ router.get("/content/:id/comments", async (req: Request, res: Response) => {
       userId: r.comment.userId,
       username: r.user.username,
       avatarUrl: r.user.avatarUrl,
+      verified: r.user.verified,
       body: r.comment.body,
       createdAt: r.comment.createdAt.toISOString(),
     })),
@@ -87,6 +88,7 @@ router.post("/content/:id/comments", async (req: Request, res: Response) => {
     userId: inserted.userId,
     username: user!.username,
     avatarUrl: user!.avatarUrl,
+    verified: user!.verified,
     body: inserted.body,
     createdAt: inserted.createdAt.toISOString(),
   });

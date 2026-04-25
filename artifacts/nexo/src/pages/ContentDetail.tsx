@@ -20,6 +20,7 @@ import {
   PlayCircle,
 } from "lucide-react";
 import { objectUrl, formatCount, timeAgo } from "@/lib/media";
+import VerifiedBadge from "@/components/VerifiedBadge";
 
 const TYPE_META: Record<string, { label: string; cta: string; Icon: typeof Play }> = {
   audio: { label: "Audio", cta: "Listen", Icon: Headphones },
@@ -103,6 +104,7 @@ export default function ContentDetailPage({ id }: { id: string }) {
                   {ownerName?.[0]?.toUpperCase()}
                 </div>
                 {ownerName}
+                {content.ownerVerified ? <VerifiedBadge size="sm" /> : null}
               </span>
             </Link>
           ) : null}
@@ -186,10 +188,11 @@ export default function ContentDetailPage({ id }: { id: string }) {
                 {c.username?.[0]?.toUpperCase() ?? "?"}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="flex items-baseline gap-2">
+                <div className="flex items-center gap-1.5">
                   <span className="text-sm font-semibold text-zinc-100">
                     {c.username}
                   </span>
+                  {c.verified ? <VerifiedBadge size="xs" /> : null}
                   <span className="text-xs text-zinc-600">
                     {timeAgo(c.createdAt)}
                   </span>

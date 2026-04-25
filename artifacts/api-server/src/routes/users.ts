@@ -38,9 +38,15 @@ async function buildProfile(id: string) {
     followers: followersCountRow?.c ?? 0,
     following: followingCountRow?.c ?? 0,
     uploadCount: uploadsRow?.c ?? 0,
+    role: u.role,
+    verified: u.verified,
+    banned: u.banned,
+    email: u.email,
     createdAt: u.createdAt.toISOString(),
   };
 }
+
+export { buildProfile };
 
 router.get("/me", async (req: Request, res: Response) => {
   const userId = await requireUserId(req, res);
@@ -131,6 +137,7 @@ router.get("/users/:id/uploads", async (req: Request, res: Response) => {
       ownerId: r.content.ownerId,
       ownerUsername: r.owner.username,
       ownerAvatarUrl: r.owner.avatarUrl,
+      ownerVerified: r.owner.verified,
       type: r.content.type,
       title: r.content.title,
       description: r.content.description,

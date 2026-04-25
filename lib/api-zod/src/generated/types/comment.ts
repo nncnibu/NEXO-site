@@ -13,6 +13,7 @@ export interface Comment {
   username: string;
   /** @nullable */
   avatarUrl?: string | null;
+  verified: boolean;
   body: string;
   createdAt: Date;
 }

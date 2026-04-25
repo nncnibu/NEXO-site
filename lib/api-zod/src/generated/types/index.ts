@@ -7,6 +7,10 @@
  */
 
 export * from "./addCommentBody";
+export * from "./adminBanBody";
+export * from "./adminRoleBody";
+export * from "./adminRoleBodyRole";
+export * from "./adminVerifyBody";
 export * from "./categoryCounts";
 export * from "./comicPage";
 export * from "./comment";
@@ -27,5 +31,6 @@ export * from "./requestUploadUrlResponse";
 export * from "./updateMeBody";
 export * from "./updateWatchBody";
 export * from "./userProfile";
+export * from "./userProfileRole";
 export * from "./watchPosition";
 export * from "./watchTime";

@@ -14,6 +14,7 @@ tags:
   - name: content
   - name: social
   - name: watch
+  - name: admin
 paths:
   /healthz:
     get:
@@ -393,8 +394,152 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/WatchPosition" }
 
+  /admin/users:
+    get:
+      operationId: adminListUsers
+      tags: [admin]
+      summary: List all users (admin only)
+      responses:
+        "200":
+          description: All users
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/UserProfile" }
+        "403":
+          description: Forbidden
+
+  /admin/users/{id}:
+    delete:
+      operationId: adminDeleteUser
+      tags: [admin]
+      summary: Permanently delete a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Deleted
+        "403":
+          description: Forbidden
+
+  /admin/users/{id}/ban:
+    post:
+      operationId: adminBanUser
+      tags: [admin]
+      summary: Ban or unban a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminBanBody" }
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserProfile" }
+
+  /admin/users/{id}/verify:
+    post:
+      operationId: adminVerifyUser
+      tags: [admin]
+      summary: Toggle verified blue check on a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminVerifyBody" }
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserProfile" }
+
+  /admin/users/{id}/role:
+    post:
+      operationId: adminSetUserRole
+      tags: [admin]
+      summary: Change a user's role (owner only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminRoleBody" }
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserProfile" }
+
+  /admin/content:
+    get:
+      operationId: adminListContent
+      tags: [admin]
+      summary: List all content (admin only)
+      responses:
+        "200":
+          description: All content
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ContentList" }
+
+  /admin/content/{id}:
+    delete:
+      operationId: adminDeleteContent
+      tags: [admin]
+      summary: Delete any user's content
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
+    AdminBanBody:
+      type: object
+      properties:
+        banned: { type: boolean }
+      required: [banned]
+
+    AdminVerifyBody:
+      type: object
+      properties:
+        verified: { type: boolean }
+      required: [verified]
+
+    AdminRoleBody:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [owner, admin, user]
+      required: [role]
+
     HealthStatus:
       type: object
       properties:
@@ -431,8 +576,15 @@ components:
         followers: { type: integer }
         following: { type: integer }
         uploadCount: { type: integer }
+        role:
+          type: string
+          enum: [owner, admin, user]
+        verified: { type: boolean }
+        banned: { type: boolean }
+        email:
+          type: ["string", "null"]
         createdAt: { type: string, format: date-time }
-      required: [id, username, displayName, followers, following, uploadCount, createdAt]
+      required: [id, username, displayName, followers, following, uploadCount, role, verified, banned, createdAt]
 
     UpdateMeBody:
       type: object
@@ -463,6 +615,7 @@ components:
         ownerUsername: { type: string }
         ownerAvatarUrl:
           type: ["string", "null"]
+        ownerVerified: { type: boolean }
         type:
           type: string
           enum: [audio, short, long, comic]
@@ -481,7 +634,7 @@ components:
         commentCount: { type: integer }
         viewCount: { type: integer }
         createdAt: { type: string, format: date-time }
-      required: [id, ownerId, ownerUsername, type, title, category, ageRestricted, likeCount, commentCount, viewCount, createdAt]
+      required: [id, ownerId, ownerUsername, ownerVerified, type, title, category, ageRestricted, likeCount, commentCount, viewCount, createdAt]
 
     ContentList:
       type: array
@@ -543,9 +696,10 @@ components:
         username: { type: string }
         avatarUrl:
           type: ["string", "null"]
+        verified: { type: boolean }
         body: { type: string }
         createdAt: { type: string, format: date-time }
-      required: [id, contentId, userId, username, body, createdAt]
+      required: [id, contentId, userId, username, verified, body, createdAt]
 
     CommentList:
       type: array

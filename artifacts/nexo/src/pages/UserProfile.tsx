@@ -6,8 +6,9 @@ import {
   useUnfollowUser,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { UserPlus, UserCheck } from "lucide-react";
+import { UserPlus, UserCheck, Shield } from "lucide-react";
 import ContentGrid from "@/components/ContentGrid";
+import VerifiedBadge from "@/components/VerifiedBadge";
 
 export default function UserProfilePage({ id }: { id: string }) {
   const { data: user, isLoading } = useGetUser(id);
@@ -44,9 +45,30 @@ export default function UserProfilePage({ id }: { id: string }) {
             {user.displayName?.[0]?.toUpperCase() ?? "?"}
           </div>
           <div className="flex-1 min-w-0">
-            <h1 className="text-2xl font-bold text-zinc-50 truncate">
-              {user.displayName}
-            </h1>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-2xl font-bold text-zinc-50 truncate">
+                {user.displayName}
+              </h1>
+              {user.verified ? <VerifiedBadge size="md" /> : null}
+              {user.role !== "user" ? (
+                <span
+                  className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                    user.role === "owner"
+                      ? "bg-amber-500/15 text-amber-300 border border-amber-500/30"
+                      : "bg-rose-500/15 text-rose-300 border border-rose-500/30"
+                  }`}
+                >
+                  <Shield className="w-3 h-3" />
+                  {user.role}
+                </span>
+              ) : null}
+              {user.banned ? (
+                <span className="inline-flex items-center text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700">
+                  Banned
+                </span>
+              ) : null}
+            </div>
+            <div className="text-xs text-zinc-500 mt-0.5">@{user.username}</div>
             {user.bio ? (
               <p className="text-sm text-zinc-400 mt-1.5">{user.bio}</p>
             ) : null}

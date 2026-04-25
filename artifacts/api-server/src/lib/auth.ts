@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { getAuth, clerkClient } from "@clerk/express";
-import { db, usersTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { db, usersTable, type UserRow } from "@workspace/db";
+import { eq, sql } from "drizzle-orm";
 
 export function strParam(value: string | string[] | undefined): string {
   if (Array.isArray(value)) return value[0] ?? "";
@@ -17,7 +17,53 @@ export async function requireUserId(
     res.status(401).json({ error: "Unauthorized" });
     return null;
   }
+  // Block banned users from any authed action
+  const rows = await db
+    .select({ banned: usersTable.banned })
+    .from(usersTable)
+    .where(eq(usersTable.id, auth.userId))
+    .limit(1);
+  if (rows.length > 0 && rows[0].banned) {
+    res.status(403).json({ error: "Account banned" });
+    return null;
+  }
   return auth.userId;
+}
+
+export async function requireAdmin(
+  req: Request,
+  res: Response,
+): Promise<UserRow | null> {
+  const userId = await requireUserId(req, res);
+  if (!userId) return null;
+  const rows = await db
+    .select()
+    .from(usersTable)
+    .where(eq(usersTable.id, userId))
+    .limit(1);
+  if (rows.length === 0 || (rows[0].role !== "admin" && rows[0].role !== "owner")) {
+    res.status(403).json({ error: "Admin access required" });
+    return null;
+  }
+  return rows[0];
+}
+
+export async function requireOwner(
+  req: Request,
+  res: Response,
+): Promise<UserRow | null> {
+  const userId = await requireUserId(req, res);
+  if (!userId) return null;
+  const rows = await db
+    .select()
+    .from(usersTable)
+    .where(eq(usersTable.id, userId))
+    .limit(1);
+  if (rows.length === 0 || rows[0].role !== "owner") {
+    res.status(403).json({ error: "Owner access required" });
+    return null;
+  }
+  return rows[0];
 }
 
 export function getOptionalUserId(req: Request): string | null {
@@ -71,6 +117,13 @@ export async function ensureUser(userId: string) {
     username = `${baseUsername}${attempt}`;
   }
 
+  // First registered user becomes the owner
+  const [{ c: existingCount }] = await db
+    .select({ c: sql<number>`count(*)::int` })
+    .from(usersTable);
+  const role: "owner" | "user" = existingCount === 0 ? "owner" : "user";
+  const verified = role === "owner";
+
   const [inserted] = await db
     .insert(usersTable)
     .values({
@@ -79,6 +132,8 @@ export async function ensureUser(userId: string) {
       displayName,
       email,
       avatarUrl,
+      role,
+      verified,
     })
     .onConflictDoNothing({ target: usersTable.id })
     .returning();

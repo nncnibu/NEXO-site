@@ -23,7 +23,8 @@ Nexo is a mobile-first, dark-themed Spotify-style web app for sharing Audio Seri
 - `src/App.tsx` — ClerkProvider + Wouter routes. Signed-out root shows the Landing page; signed-in root shows the AppShell with Home.
 - `src/components/AppShell.tsx` — Mobile bottom nav + desktop sidebar; the center "+" Upload button is a gradient FAB.
 - `src/components/ContentCard.tsx`, `ContentGrid.tsx` — Reusable cards with type/age badges and dedupe.
-- Pages: `Landing`, `Home`, `Explore`, `Upload`, `Notifications`, `Profile`, `UserProfile`, `ContentDetail`, `Watch`, `Shorts`.
+- Pages: `Landing`, `Home`, `Explore`, `Upload`, `Notifications`, `Profile`, `UserProfile`, `ContentDetail`, `Watch`, `Shorts`, `Admin`.
+- `src/components/VerifiedBadge.tsx` — Blue check shown next to verified usernames in cards, comments, and profiles.
 - `src/lib/media.ts` — `objectUrl()`, `dedupeById()`, `formatDuration()`, `formatCount()`, `timeAgo()`.
 - `Watch.tsx` — Renders Audio, Video, or Comic player with an age-gate modal for 18+ content. Watch position is throttled and persisted every 5s using `deltaSec` increments.
 - `Shorts.tsx` — Vertical snap-scroll feed with autoplay-on-visible.
@@ -38,9 +39,16 @@ Nexo is a mobile-first, dark-themed Spotify-style web app for sharing Audio Seri
 
 ## Backend structure (artifacts/api-server)
 
-- `src/lib/auth.ts` — `requireUserId`, `getOptionalUserId`, `ensureUser`, `strParam` helpers (Express 5 `req.params` typing fix).
-- Routes: `/api/me`, `/api/users/:id`, `/api/users/:id/uploads`, `/api/content`, `/api/content/:id`, `/api/content/:id/comments`, `/api/content/:id/like`, `/api/users/:id/follow`, `/api/content/:id/watch`, `/api/me/watch-time`, `/api/storage/*`.
-- All write routes require auth via Clerk middleware; reads are public.
+- `src/lib/auth.ts` — `requireUserId`, `getOptionalUserId`, `ensureUser`, `requireAdmin`, `requireOwner`, `strParam` helpers. `requireUserId` blocks banned users with 403. `ensureUser` assigns `role="owner"` (auto-verified) to the very first registered user.
+- Routes: `/api/me`, `/api/users/:id`, `/api/users/:id/uploads`, `/api/content`, `/api/content/:id`, `/api/content/:id/comments`, `/api/content/:id/like`, `/api/users/:id/follow`, `/api/content/:id/watch`, `/api/me/watch-time`, `/api/storage/*`, `/api/admin/users`, `/api/admin/users/:id`, `/api/admin/users/:id/ban`, `/api/admin/users/:id/verify`, `/api/admin/users/:id/role`, `/api/admin/content`, `/api/admin/content/:id`.
+- All write routes require auth via Clerk middleware; reads are public; admin routes require `role IN ('admin','owner')` and the role-change endpoint requires `role='owner'`.
+
+## Roles & moderation
+
+- `usersTable.role` enum: `owner | admin | user` (default `user`); `verified` boolean for the blue check; `banned` boolean blocks all authed actions.
+- The first Google account to sign in is automatically the **owner** and is auto-verified. Subsequent users default to `user`.
+- Owners are protected: cannot be banned, removed, or demoted to a non-owner if they're the last owner.
+- Admin dashboard (`/admin`, gated by Profile button) lets admins/owner verify users, ban/unban, delete users, and delete any content. Only owners see the role selector to promote/demote.
 
 ## Decisions / conventions
 

@@ -13,6 +13,7 @@ export interface Content {
   ownerUsername: string;
   /** @nullable */
   ownerAvatarUrl?: string | null;
+  ownerVerified: boolean;
   type: ContentType;
   title: string;
   /** @nullable */

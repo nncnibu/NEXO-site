@@ -31,6 +31,7 @@ import ContentDetailPage from "@/pages/ContentDetail";
 import WatchPage from "@/pages/Watch";
 import ShortsPage from "@/pages/Shorts";
 import LandingPage from "@/pages/Landing";
+import AdminPage from "@/pages/Admin";
 import NotFound from "@/pages/not-found";
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as
@@ -225,6 +226,13 @@ function ClerkProviderWithRoutes() {
               <Authed>
                 <AppShell>
                   <ProfilePage />
+                </AppShell>
+              </Authed>
+            </Route>
+            <Route path="/admin">
+              <Authed>
+                <AppShell>
+                  <AdminPage />
                 </AppShell>
               </Authed>
             </Route>

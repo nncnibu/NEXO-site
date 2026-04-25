@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import type { Content } from "@workspace/api-client-react";
 import { objectUrl, formatCount, formatDuration } from "@/lib/media";
 import { Heart, MessageCircle, Eye, Headphones, BookOpen, Film, PlayCircle } from "lucide-react";
+import VerifiedBadge from "./VerifiedBadge";
 
 const TYPE_META: Record<string, { label: string; Icon: typeof Headphones }> = {
   audio: { label: "Audio", Icon: Headphones },
@@ -54,7 +55,12 @@ export default function ContentCard({ content }: { content: Content }) {
           <h3 className="text-sm font-semibold text-zinc-100 line-clamp-2 leading-tight">
             {content.title}
           </h3>
-          <p className="text-xs text-zinc-500 mt-1">{content.category}</p>
+          <div className="flex items-center gap-1 text-xs text-zinc-500 mt-1">
+            <span className="truncate">{content.ownerUsername}</span>
+            {content.ownerVerified ? <VerifiedBadge size="xs" /> : null}
+            <span className="text-zinc-700">•</span>
+            <span className="truncate">{content.category}</span>
+          </div>
           <div className="flex items-center gap-3 mt-2 text-xs text-zinc-500">
             <span className="flex items-center gap-1">
               <Eye className="w-3 h-3" />

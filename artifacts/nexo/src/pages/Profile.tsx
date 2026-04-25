@@ -6,8 +6,10 @@ import {
   useGetUserUploads,
 } from "@workspace/api-client-react";
 import { useClerk } from "@clerk/react";
-import { Pencil, LogOut, Lock, Download } from "lucide-react";
+import { Link } from "wouter";
+import { Pencil, LogOut, Lock, Download, Shield } from "lucide-react";
 import ContentGrid from "@/components/ContentGrid";
+import VerifiedBadge from "@/components/VerifiedBadge";
 import { formatDuration } from "@/lib/media";
 
 export default function ProfilePage() {
@@ -101,9 +103,25 @@ export default function ProfilePage() {
               </div>
             ) : (
               <>
-                <h1 className="text-2xl font-bold text-zinc-50 truncate">
-                  {me.displayName}
-                </h1>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-2xl font-bold text-zinc-50 truncate">
+                    {me.displayName}
+                  </h1>
+                  {me.verified ? <VerifiedBadge size="md" /> : null}
+                  {me.role !== "user" ? (
+                    <span
+                      data-testid={`badge-role-${me.role}`}
+                      className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                        me.role === "owner"
+                          ? "bg-amber-500/15 text-amber-300 border border-amber-500/30"
+                          : "bg-rose-500/15 text-rose-300 border border-rose-500/30"
+                      }`}
+                    >
+                      <Shield className="w-3 h-3" />
+                      {me.role}
+                    </span>
+                  ) : null}
+                </div>
                 {me.bio ? (
                   <p className="text-sm text-zinc-400 mt-1.5">{me.bio}</p>
                 ) : (
@@ -139,6 +157,17 @@ export default function ProfilePage() {
                     <LogOut className="w-3 h-3" />
                     Sign out
                   </button>
+                  {me.role === "admin" || me.role === "owner" ? (
+                    <Link href="/admin">
+                      <button
+                        data-testid="button-admin-dashboard"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-semibold shadow-lg shadow-amber-500/20"
+                      >
+                        <Shield className="w-3 h-3" />
+                        Admin
+                      </button>
+                    </Link>
+                  ) : null}
                   {installPrompt ? (
                     <button
                       data-testid="button-install-pwa"

@@ -5,6 +5,7 @@
  * API specification for Nexo
  * OpenAPI spec version: 0.1.0
  */
+import type { UserProfileRole } from "./userProfileRole";
 
 export interface UserProfile {
   id: string;
@@ -19,5 +20,10 @@ export interface UserProfile {
   followers: number;
   following: number;
   uploadCount: number;
+  role: UserProfileRole;
+  verified: boolean;
+  banned: boolean;
+  /** @nullable */
+  email?: string | null;
   createdAt: Date;
 }
