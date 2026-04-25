@@ -30,11 +30,8 @@ export default function HomePage() {
   return (
     <div className="px-4 md:px-8 py-5 md:py-8 max-w-7xl mx-auto space-y-10">
       <header>
-        <p className="text-xs uppercase tracking-[0.25em] text-rose-400 font-semibold">
-          Tonight on Nexo
-        </p>
-        <h1 className="text-3xl md:text-4xl font-bold tracking-tight mt-2">
-          Welcome back.
+        <h1 className="text-4xl md:text-6xl font-bold tracking-tight">
+          NEXO
         </h1>
       </header>
 
